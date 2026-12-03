@@ -4,7 +4,6 @@
 #include "mission.hpp"
 #include "drone.hpp"
 #include "target.hpp"
-
 #include <iostream>
 
 namespace tactical
@@ -20,32 +19,26 @@ Mission::~Mission()
 {
     std::cout << "[" << TAG << "] Уничтожена: " << m_name
               << " (Цели также уничтожаются)\n";
-    
-    // Композиция: Mission владеет целями и удаляет их
-    for (auto* target : m_targets)
-    {
-        delete target;
-    }
+    // unique_ptr сам удалит все Target при очистке вектора
     m_targets.clear();
 }
 
 void Mission::AddTarget(IdType targetId, std::string_view targetName)
 {
-    auto* target = new Target(targetId, targetName);
-    m_targets.push_back(target);
+    auto target = std::make_unique<Target>(targetId, targetName);
+    m_targets.push_back(std::move(target));
 }
 
-void Mission::AssignDrone(Drone* drone)
+void Mission::AssignDrone(const std::shared_ptr<Drone>& drone)
 {
-    if (drone == nullptr)
+    if (!drone)
     {
-        std::cout << "[" << TAG << "] Ошибка: передан nullptr дрона.\n";
+        std::cout << "[" << TAG << "] Ошибка: передан пустой shared_ptr дрона.\n";
         return;
     }
     m_drones.push_back(drone);
-    std::cout << "[" << TAG << "] Действие: дрон \""
-              << drone->GetName() << "\" назначен на миссию \""
-              << m_name << "\".\n";
+    std::cout << "[" << TAG << "] Действие: дрон \"" << drone->GetName()
+              << "\" назначен на миссию \"" << m_name << "\".\n";
 }
 
 void Mission::ExecuteStrike(std::size_t targetIdx, std::size_t droneIdx)
@@ -61,8 +54,16 @@ void Mission::ExecuteStrike(std::size_t targetIdx, std::size_t droneIdx)
         return;
     }
 
+    auto drone = m_drones[droneIdx].lock();
+    if (!drone)
+    {
+        std::cout << "[" << TAG << "] Ошибка: дрон по индексу " << droneIdx
+                  << " уже уничтожен.\n";
+        return;
+    }
+
     std::cout << "--- Выполнение удара ---\n";
-    m_drones[droneIdx]->Attack(*m_targets[targetIdx]);
+    drone->Attack(*m_targets[targetIdx]);
     std::cout << "------------------------\n";
 }
 } // namespace tactical

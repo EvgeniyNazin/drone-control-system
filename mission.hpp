@@ -2,8 +2,8 @@
 // ФАЙЛ mission.hpp
 //
 #pragma once
-
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -23,10 +23,10 @@ private:
     static constexpr auto BASE_NAME = "noname";
 
 protected:
-    IdType m_id{};
-    std::string m_name{ BASE_NAME };
-    std::vector<Target*> m_targets{};  // сырые указатели, но Mission владеет ими
-    std::vector<Drone*> m_drones{};
+    IdType                        m_id{};
+    std::string                   m_name{ BASE_NAME };
+    std::vector<std::unique_ptr<Target>> m_targets{};  // композиция: Mission владеет
+    std::vector<std::weak_ptr<Drone>>    m_drones{};   // агрегация: Mission не владеет
 
 public:
     Mission(IdType id, std::string_view name);
@@ -36,6 +36,7 @@ public:
     Mission(Mission&&)                   = delete;
     Mission& operator=(const Mission&)   = delete;
     Mission& operator=(Mission&&)        = delete;
+
     ~Mission();
 
     [[nodiscard]] auto GetId() const
@@ -49,7 +50,7 @@ public:
     }
 
     void AddTarget(IdType targetId, std::string_view targetName);
-    void AssignDrone(Drone* drone);
+    void AssignDrone(const std::shared_ptr<Drone>& drone);
     void ExecuteStrike(std::size_t targetIdx, std::size_t droneIdx);
 };
 } // namespace tactical
