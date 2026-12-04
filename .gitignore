@@ -30,3 +30,10 @@ out/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
+# C# / .NET build artifacts
+[Bb]in/
+[Oo]bj/
+out/
+*.dll
+*.pdb
+*.exe
