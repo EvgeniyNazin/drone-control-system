@@ -1,73 +1,95 @@
-//
-// ФАЙЛ main.cpp
-//
-#include "drone.hpp"
 #include "mission.hpp"
+#include "scout_drone.hpp"
+#include "strike_drone.hpp"
+#include "precision_attack_strategy.hpp"
+#include "i_repairable.hpp"
+#include "exceptions.hpp"
 #include <iostream>
 #include <memory>
+#include <vector>
 
 int main()
 {
-    std::cout << "=== Начало программы ===\n\n";
+    std::cout << "=== Лабораторная работа 5: Полиморфизм ===\n\n";
 
-    // shared_ptr: Drone создаётся через shared_ptr, чтобы Mission могла
-    // хранить weak_ptr и проверять, жив ли дрон (агрегация)
-    auto scoutDrone  = std::make_shared<tactical::Drone>(1, "Разведчик-01", 0, 100);
-    auto strikeDrone = std::make_shared<tactical::Drone>(2, "Ударный-01", 2, 100);
+    // 1. Создание объектов
+    auto scout1 = std::make_shared<tactical::ScoutDrone>(1, "Raven-01", 100);
+    auto strike1 = std::make_shared<tactical::StrikeDrone>(2, "Falcon-01", 100, 5);
+    auto strike2 = std::make_shared<tactical::StrikeDrone>(3, "Falcon-02", 50, 0);
 
-    std::cout << "\n--- Блок 1: Демонстрация композиции и агрегации ---\n";
+    std::cout << "\nСоздано дронов: " << tactical::BaseDrone::GetCreatedCount() << "\n\n";
+
+    // 2. Раннее и позднее связывание
+    std::cout << "--- Раннее и позднее связывание ---\n";
+    std::vector<std::shared_ptr<tactical::BaseDrone>> fleet = { scout1, strike1, strike2 };
+    
+    for (const auto& drone : fleet)
     {
-        auto missionAlpha = std::make_unique<tactical::Mission>(100, "Удар Альфа");
-
-        missionAlpha->AddTarget(1, "Вражеский радар");
-        missionAlpha->AddTarget(2, "Склад боеприпасов");
-        missionAlpha->AssignDrone(scoutDrone);
-        missionAlpha->AssignDrone(strikeDrone);
-
-        std::cout << "use_count(strikeDrone) = " << strikeDrone.use_count() << "\n";
-
-        missionAlpha->ExecuteStrike(0, 1); // атака радара
-        missionAlpha->ExecuteStrike(1, 0); // нарушение правила разведчика - без боекомплектп
-
-        std::cout << "\n[Инфо] Выход из блока. Миссия (unique_ptr) будет уничтожена.\n";
+        // Раннее связывание: GetKind() — невиртуальный, вызывается версия BaseDrone
+        std::cout << "GetKind(): " << drone->GetKind() << "\n";
+        // Позднее связывание: Describe() — виртуальный, вызывается версия наследника
+        std::cout << "Describe(): " << drone->Describe() << "\n\n";
     }
-    // missionAlpha уничтожена, ведь выход за зону видимости произошёл
 
-    std::cout << "\n--- Блок 2: Демонстрация unique_ptr для массивов ---\n";
-    std::cout << "Создание динамического массива дронов...\n";
-    // Массив умных указателей на Drone
-    auto droneArray = std::make_unique<std::shared_ptr<tactical::Drone>[]>(2);
-    droneArray[0] = std::make_shared<tactical::Drone>(3, "Динамический-1", 5, 50);
-    droneArray[1] = std::make_shared<tactical::Drone>(4, "Динамический-2", 5, 50);
-
-    std::cout << "Создание массива указателей на миссии...\n";
-    // Массив умных указателей на Mission
-    auto missionPtrs = std::make_unique<std::unique_ptr<tactical::Mission>[]>(2);
-    missionPtrs[0] = std::make_unique<tactical::Mission>(200, "Динамическая миссия 1");
-    missionPtrs[1] = std::make_unique<tactical::Mission>(201, "Динамическая миссия 2");
-
-    missionPtrs[0]->AddTarget(10, "Мост");
-    missionPtrs[0]->AssignDrone(droneArray[0]);
-    missionPtrs[0]->ExecuteStrike(0, 0);
-
-    std::cout << "\n[Инфо] Очистка динамической памяти (автоматически через unique_ptr)...\n";
-
-    std::cout << "\n--- Блок 3: Демонстрация weak_ptr ---\n";
+    // 3. Проверка типа через dynamic_cast
+    std::cout << "--- Проверка типа (dynamic_cast) ---\n";
+    for (const auto& drone : fleet)
     {
-        auto tempMission = std::make_unique<tactical::Mission>(300, "Временная миссия");
-        auto tempDrone   = std::make_shared<tactical::Drone>(5, "Временный дрон", 3, 100);
+        if (auto* repairable = dynamic_cast<tactical::IRepairable*>(drone.get()))
+        {
+            std::cout << drone->GetName() << " реализует IRepairable: " 
+                      << repairable->GetRepairStatus() << "\n";
+        }
+        else
+        {
+            std::cout << drone->GetName() << " не реализует IRepairable\n";
+        }
+    }
+    std::cout << "\n";
 
-        tempMission->AssignDrone(tempDrone);
-        std::cout << "use_count(tempDrone) = " << tempDrone.use_count() << "\n";
+    // 4. Конфигурирование (динамическое)
+    std::cout << "--- Конфигурирование объекта поведения ---\n";
+    std::cout << "Исходная стратегия Falcon-01: " << strike1->GetAttackStrategyName() << "\n";
+    strike1->SetAttackStrategy(std::make_unique<tactical::PrecisionAttackStrategy>());
+    std::cout << "Новая стратегия Falcon-01: " << strike1->GetAttackStrategyName() << "\n\n";
 
-        tempMission->AddTarget(20, "Временная цель");
-        tempMission->ExecuteStrike(0, 0);
+    // 5. Работа миссии с исключениями
+    std::cout << "--- Работа Миссии (с исключениями) ---\n";
+    {
+        auto missionAlpha = std::make_unique<tactical::Mission>(100, "Operation Alpha");
+        
+        missionAlpha->AddTarget(1, "Enemy Radar");
+        missionAlpha->AddTarget(2, "Ammo Depot");
 
-        std::cout << "\n[Инфо] Уничтожаем дрона (reset)...\n";
-        tempDrone.reset();
-        std::cout << "use_count(tempDrone) = " << tempDrone.use_count() << "\n";
+        missionAlpha->AssignDrone(scout1);
+        missionAlpha->AssignDrone(strike1);
+        missionAlpha->AssignDrone(strike2);
 
-        tempMission->ExecuteStrike(0, 0);
+        // Успешное выполнение
+        missionAlpha->ExecuteStrike(0, 0);  // Scout обнаруживает
+        missionAlpha->ExecuteStrike(1, 1);  // Strike атакует (новая стратегия)
+        
+        // Исключение: нет боекомплекта
+        missionAlpha->ExecuteStrike(1, 2);  // Strike без БК
+        
+        // Исключение: цель уже уничтожена
+        missionAlpha->ExecuteStrike(1, 1);  // Повторная атака уничтоженной цели
+        
+        std::cout << "\n[Инфо] Выход из блока. Миссия уничтожается.\n";
+    }
+
+    // 6. Ремонт через интерфейс
+    std::cout << "\n--- Ремонт через интерфейс IRepairable ---\n";
+    for (auto& drone : fleet)
+    {
+        if (auto* repairable = dynamic_cast<tactical::IRepairable*>(drone.get()))
+        {
+            if (repairable->NeedsRepair())
+            {
+                std::cout << drone->GetName() << " нуждается в ремонте.\n";
+                repairable->Repair();
+            }
+        }
     }
 
     std::cout << "\n=== Конец программы ===\n";
