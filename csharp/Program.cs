@@ -1,74 +1,89 @@
 using System;
+using System.Collections.Generic;
 using Tactical;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
-Console.WriteLine("=== Начало программы ===\n");
+Console.WriteLine("=== Лабораторная работа 5 (C#): Полиморфизм ===\n");
 
-// --------------------------------------------------------
-// Демонстрация 1: ссылки и копии (класс vs структура)
-// --------------------------------------------------------
-Console.WriteLine("--- Демонстрация ссылок и копий ---");
-var drone1 = new Drone(1, "Разведчик-01", 0, 100);
-var drone2 = drone1;          // копируется ССЫЛКА, а не объект
-drone2.Recharge();
-Console.WriteLine($"drone1: {drone1}");   // БК=10 — изменился!
-Console.WriteLine($"drone2: {drone2}");   // БК=10
-Console.WriteLine($"ReferenceEquals(drone1, drone2): {ReferenceEquals(drone1, drone2)}\n");
+// 1. Создание объектов
+var scout1 = new ScoutDrone(1, "Raven-01", 100);
+var strike1 = new StrikeDrone(2, "Falcon-01", 100, 5);
+var strike2 = new StrikeDrone(3, "Falcon-02", 50, 0);
 
-var coords1 = new Coordinates(10, 20);
-var coords2 = coords1;        // копируется ЗНАЧЕНИЕ целиком
-coords2.X = 100;
-Console.WriteLine($"coords1: {coords1}"); // (10, 20) — не изменилась
-Console.WriteLine($"coords2: {coords2}\n"); // (100, 20)
+Console.WriteLine($"\nСоздано дронов: {BaseDrone.CreatedCount}\n");
 
-// --------------------------------------------------------
-// Демонстрация 2: композиция и агрегация
-// --------------------------------------------------------
-Console.WriteLine("--- Блок 1: Композиция и агрегация ---");
-var scoutDrone  = new Drone(1, "Разведчик-01", 0, 100);
-var strikeDrone = new Drone(2, "Ударный-01", 2, 100);
+// 2. Раннее и позднее связывание
+Console.WriteLine("--- Раннее и позднее связывание ---");
+var fleet = new List<BaseDrone> { scout1, strike1, strike2 };
+
+foreach (var drone in fleet)
 {
-    var missionAlpha = new Mission(100, "Удар Альфа");
-    missionAlpha.AddTarget(1, "Вражеский радар");
-    missionAlpha.AddTarget(2, "Склад боеприпасов");
-    missionAlpha.AssignDrone(scoutDrone);
-    missionAlpha.AssignDrone(strikeDrone);
-
-    missionAlpha.ExecuteStrike(0, 1); // Ударный атакует радар
-    missionAlpha.ExecuteStrike(1, 0); // Разведчик без БК — нарушение правила
-
-    Console.WriteLine("\n[Инфо] Выход из блока. В C# объект НЕ уничтожается сразу —" +
-                      " его заберёт сборщик мусора.");
+    // Раннее связывание: GetKind() — невиртуальный, вызывается версия BaseDrone
+    Console.WriteLine($"GetKind(): {drone.GetKind()}");
+    // Позднее связывание: Describe() — виртуальный, вызывается версия наследника
+    Console.WriteLine($"Describe(): {drone.Describe()}\n");
 }
 
-// --------------------------------------------------------
-// Демонстрация 3: освобождение ресурса (IDisposable + using)
-// --------------------------------------------------------
-Console.WriteLine("\n--- Демонстрация освобождения ресурса (IDisposable) ---");
-using (var log = new MissionLog("Боевой журнал"))
+// 3. Проверка типа через is/as
+Console.WriteLine("--- Проверка типа (is/as) ---");
+foreach (var drone in fleet)
 {
-    log.Write("Миссия начата");
-    log.Write("Цель обнаружена");
-} // здесь гарантированно вызван Dispose()
+    if (drone is IRepairable repairable)
+    {
+        Console.WriteLine($"{drone.Name} реализует IRepairable: {repairable.GetRepairStatus()}");
+    }
+    else
+    {
+        Console.WriteLine($"{drone.Name} не реализует IRepairable");
+    }
+}
+Console.WriteLine();
 
-// --------------------------------------------------------
-// Демонстрация 4: сборщик мусора (WeakReference)
-// --------------------------------------------------------
-Console.WriteLine("\n--- Демонстрация сборщика мусора ---");
-var weakRef = CreateTemporaryDrone();
-Console.WriteLine($"Объект жив до GC: {weakRef.IsAlive}");
-GC.Collect();
-GC.WaitForPendingFinalizers();
-Console.WriteLine($"Объект жив после GC: {weakRef.IsAlive}");
+// 4. Конфигурирование (динамическое)
+Console.WriteLine("--- Конфигурирование объекта поведения ---");
+Console.WriteLine($"Исходная стратегия Falcon-01: {strike1.GetAttackStrategyName()}");
+strike1.SetAttackStrategy(new PrecisionAttackStrategy());
+Console.WriteLine($"Новая стратегия Falcon-01: {strike1.GetAttackStrategyName()}\n");
+
+// 5. Работа миссии с исключениями
+Console.WriteLine("--- Работа Миссии (с исключениями) ---");
+{
+    var missionAlpha = new Mission(100, "Operation Alpha");
+    
+    missionAlpha.AddTarget(1, "Enemy Radar");
+    missionAlpha.AddTarget(2, "Ammo Depot");
+
+    missionAlpha.AssignDrone(scout1);
+    missionAlpha.AssignDrone(strike1);
+    missionAlpha.AssignDrone(strike2);
+
+    missionAlpha.ExecuteStrike(0, 0);  // Scout обнаруживает
+    missionAlpha.ExecuteStrike(1, 1);  // Strike атакует (новая стратегия)
+    missionAlpha.ExecuteStrike(1, 2);  // Strike без БК — исключение
+    missionAlpha.ExecuteStrike(1, 1);  // Повторная атака уничтоженной цели — исключение
+}
+
+// 6. Ремонт через интерфейс
+Console.WriteLine("\n--- Ремонт через интерфейс IRepairable ---");
+foreach (var drone in fleet)
+{
+    if (drone is IRepairable repairable)
+    {
+        if (repairable.NeedsRepair())
+        {
+            Console.WriteLine($"{drone.Name} нуждается в ремонте.");
+            repairable.Repair();
+        }
+    }
+}
+
+// 7. Сортировка через IComparable
+Console.WriteLine("\n--- Сортировка через IComparable ---");
+fleet.Sort();
+Console.WriteLine("После сортировки по имени:");
+foreach (var drone in fleet)
+{
+    Console.WriteLine($"  {drone.Name}");
+}
 
 Console.WriteLine("\n=== Конец программы ===");
-
-// Объект создаётся в отдельном методе, чтобы локальная переменная
-// точно перестала удерживать ссылку после возврата (требование задания)
-static WeakReference CreateTemporaryDrone()
-{
-    var tempDrone = new Drone(99, "Временный дрон", 5, 100);
-    var weakRef   = new WeakReference(tempDrone);
-    tempDrone = null;             // последняя обычная ссылка исчезла
-    return weakRef;
-}
