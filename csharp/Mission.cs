@@ -5,37 +5,27 @@ namespace Tactical
 {
     public class Mission
     {
-        private const string Tag      = "mission";
-        private const string BaseName = "noname";
-
-        public int    Id   { get; }
+        private const string Tag = "mission";
+        
+        public int Id { get; }
         public string Name { get; }
 
-        // Композиция: Mission создаёт и владеет целями
-        private readonly List<Target> _targets = new List<Target>();
-        // Агрегация: Mission не владеет дронами, они созданы снаружи
-        private readonly List<Drone> _drones = new List<Drone>();
+        private readonly List<Target> _targets = new();
+        private readonly List<BaseDrone> _drones = new();
 
         public Mission(int id, string name)
         {
-            Id   = id;
-            Name = string.IsNullOrEmpty(name) ? BaseName : name;
+            Id = id;
+            Name = name;
             Console.WriteLine($"[{Tag}] Создана: {Name}");
-        }
-
-        ~Mission()
-        {
-            Console.WriteLine($"[{Tag}] Уничтожена (GC): {Name} (Цели также будут собраны GC)");
-            _targets.Clear();
         }
 
         public void AddTarget(int targetId, string targetName)
         {
-            var target = new Target(targetId, targetName);
-            _targets.Add(target);
+            _targets.Add(new Target(targetId, targetName));
         }
 
-        public void AssignDrone(Drone drone)
+        public void AssignDrone(BaseDrone drone)
         {
             if (drone == null)
             {
@@ -58,8 +48,32 @@ namespace Tactical
                 Console.WriteLine($"[{Tag}] Ошибка: индекс дрона вне диапазона.");
                 return;
             }
-            Console.WriteLine("--- Выполнение удара ---");
-            _drones[droneIdx].Attack(_targets[targetIdx]);
+
+            Console.WriteLine("--- Выполнение задачи ---");
+            try
+            {
+                _drones[droneIdx].ExecuteTask(_targets[targetIdx]);
+            }
+            catch (NoAmmoException e)
+            {
+                Console.WriteLine($"[{Tag}] Исключение: {e.Message}");
+            }
+            catch (LowBatteryException e)
+            {
+                Console.WriteLine($"[{Tag}] Исключение: {e.Message}");
+            }
+            catch (TargetAlreadyDestroyedException e)
+            {
+                Console.WriteLine($"[{Tag}] Исключение: {e.Message}");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"[{Tag}] Неожиданная ошибка: {e.Message}");
+            }
+            finally
+            {
+                Console.WriteLine($"[{Tag}] Завершена попытка удара по цели {_targets[targetIdx].Name}");
+            }
             Console.WriteLine("------------------------");
         }
     }

@@ -2,62 +2,68 @@ using System;
 
 namespace Tactical
 {
-    public sealed class StrikeDrone : BaseDrone
+    public sealed class StrikeDrone : BaseDrone, IRepairable
     {
         private const string TypeTag = "strike";
         private const int MaxAmmo = 10;
+        private const int MinBatteryForRepair = 20;
         
         public int Ammo { get; private set; }
+        private IAttackStrategy _attackStrategy;
 
-        public StrikeDrone(int id, string name, int battery, int ammo) 
+        public StrikeDrone(int id, string name, int battery, int ammo, IAttackStrategy? strategy = null) 
             : base(id, name, battery)
         {
             Ammo = ammo;
-            Console.WriteLine($"[{TypeTag}] Инициализация ударного дрона (БК: {Ammo}).");
+            _attackStrategy = strategy ?? new StandardAttackStrategy();
+            Console.WriteLine($"[{TypeTag}] Инициализация ударного дрона (БК: {Ammo}, стратегия: {_attackStrategy.GetName()}).");
         }
 
-        // Конструктор копирования для глубокой копии
         private StrikeDrone(StrikeDrone other) 
             : base(other.Id, other.Name, other.Battery)
         {
             Ammo = other.Ammo;
+            _attackStrategy = new StandardAttackStrategy();
         }
 
-        public override BaseDrone DeepCopy()
+        public override BaseDrone DeepCopy() => new StrikeDrone(this);
+
+        public new string GetKind() => "Ударный";
+
+        public void SetAttackStrategy(IAttackStrategy strategy)
         {
-            return new StrikeDrone(this);
+            _attackStrategy = strategy;
+            Console.WriteLine($"[{TypeTag}] Дрон \"{Name}\" переключён на стратегию: {_attackStrategy.GetName()}");
         }
 
-        // Метод для демонстрации глубокой копии
-        public void RechargeAmmo(int amount)
+        public string GetAttackStrategyName() => _attackStrategy.GetName();
+
+        public void Repair()
         {
-            Ammo = Math.Min(MaxAmmo, Ammo + amount);
-            Console.WriteLine($"[{TypeTag}] Действие: дрон \"{Name}\" перезаряжен. БК: {Ammo}");
+            Ammo = MaxAmmo;
+            Battery = 100;
+            Console.WriteLine($"[{TypeTag}] Дрон \"{Name}\" полностью отремонтирован. БК: {Ammo}, Батарея: {Battery}");
         }
+
+        public bool NeedsRepair() => Battery < MinBatteryForRepair || Ammo <= 0;
+
+        public string GetRepairStatus() => 
+            $"{Name}: батарея {Battery}/100, БК: {Ammo}{(NeedsRepair() ? " [ТРЕБУЕТ РЕМОНТА]" : "")}";
 
         public override bool ExecuteTask(Target target)
         {
-            if (Ammo <= 0)
-            {
-                Console.WriteLine($"[{TypeTag}] Нарушение правила: нет боекомплекта! Атака отменена.");
-                return false;
-            }
-            if (Battery <= 0)
-            {
-                Console.WriteLine($"[{TypeTag}] Ошибка: батарея разряжена!");
-                return false;
-            }
+            if (Ammo <= 0) throw new NoAmmoException(Name);
+            if (Battery <= 0) throw new LowBatteryException(Name);
+            if (target.IsDestroyed) throw new TargetAlreadyDestroyedException(target.Name);
 
             Ammo--;
             Battery--;
-            Console.WriteLine($"[{TypeTag}] Действие: дрон \"{Name}\" атакует \"{target.Name}\". Осталось БК: {Ammo}.");
+            Console.WriteLine($"[{TypeTag}] {_attackStrategy.Execute(Ammo, Battery)} -> цель \"{target.Name}\"");
             target.Destroy();
             return true;
         }
 
-        public override string Describe()
-        {
-            return base.Describe() + $", Тип: Ударный, БК: {Ammo}";
-        }
+        public override string Describe() => 
+            base.Describe() + $", Тип: Ударный, БК: {Ammo}, Стратегия: {GetAttackStrategyName()}";
     }
 }
