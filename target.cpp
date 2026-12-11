@@ -1,16 +1,12 @@
-//
-// ФАЙЛ target.cpp
-//
 #include "target.hpp"
-
 #include <iostream>
 
 namespace tactical
 {
 Target::Target(IdType id, std::string_view name)
     : m_id{ id }
-    , m_name{ name }
-    , m_status{ Status::eActive }
+    , m_name{ name.empty() ? BASE_NAME : std::string{name} }
+    , m_status{ Status::Active }
 {
     std::cout << "[" << TAG << "] Создана: " << m_name << "\n";
 }
@@ -22,14 +18,12 @@ Target::~Target()
 
 void Target::Destroy()
 {
-    if (m_status == Status::eDestroyed)
+    if (m_status == Status::Destroyed)
     {
-        std::cout << "[" << TAG << "] Правило: цель \"" << m_name
-                  << "\" уже уничтожена.\n";
+        std::cout << "[" << TAG << "] Правило: цель \"" << m_name << "\" уже уничтожена.\n";
         return;
     }
-    m_status = Status::eDestroyed;
-    std::cout << "[" << TAG << "] Действие: цель \"" << m_name
-              << "\" уничтожена.\n";
+    m_status = Status::Destroyed;
+    std::cout << "[" << TAG << "] Действие: цель \"" << m_name << "\" уничтожена.\n";
 }
-} // namespace tactical
+}
