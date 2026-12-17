@@ -1,6 +1,6 @@
-# Лабораторная работа №5
+# Лабораторная работа №6
+## Тема: Статический полиморфизм. Перегрузка. Дружественные функции. Шаблоны и концепты.
 
-**Тема:** Полиморфизм. Интерфейсы. Конфигурирование. Исключения.  
 **Студент:** Назин Е.П., группа ПИ-53  
 **Преподаватель:** Рахманин Д.С.  
 **Дисциплина:** Объектно-ориентированное программирование  
@@ -10,34 +10,32 @@
 
 ## Описание
 
-Работа продолжает ЛР 4. В проект добавляются интерфейсы, множественное наследование, раннее и позднее связывание, конфигурирование объектов через объекты поведения и обработка исключений для проверок правил предметной области.
+Работа продолжает ЛР 5. Если в ЛР 5 версия метода выбиралась во время работы программы
+(динамический полиморфизм), то здесь версия кода выбирается при компиляции —
+по типам аргументов: перегрузка функций и операторов, дружественные функции,
+шаблоны функций и классов с концептами (C++) и обобщения (C#).
 
 Работа состоит из двух частей:
-
-- **Часть 1 (C++)** — интерфейсы как абстрактные классы, `dynamic_cast`, `std::unique_ptr<IAttackStrategy>` для конфигурирования, собственные классы исключений, `noexcept` для деструкторов и перемещающих операций.
-- **Часть 2 (C#)** — интерфейсы `interface`, `is`/`as` для проверки типа, `IComparable<BaseDrone>` для сортировки, блок `finally`, собственные классы исключений.
+- **Часть 1 (C++)** — перегрузка `FindDrone`, класс `Credits` с перегруженными операторами,
+  `friend operator<<`, шаблонная функция с концептом `Numeric`, шаблонный класс `DroneFleet<T>`
+  с ограничением `std::derived_from` и шаблонным методом `TakeAll<U>`.
+- **Часть 2 (C#)** — перегрузка методов, `struct Rubles` с перегрузкой операторов поверх
+  `Equals`/`GetHashCode`, обобщённый класс `DroneFleet<T>` с ограничением `where T : BaseDrone`,
+  обобщённый метод `BatteryPercent<T>` с ограничением `where T : INumber<T>` (.NET 7+).
 
 ---
 
-## Иерархия классов
+## Что нового по сравнению с ЛР 5
 
-```
-BaseDrone (абстрактный)
-├── IRepairable (интерфейс)
-│   └── реализуется: ScoutDrone, StrikeDrone
-├── ScoutDrone (sealed/final)
-│   └── множественное наследование: BaseDrone + IRepairable
-└── StrikeDrone (sealed/final)
-    ├── множественное наследование: BaseDrone + IRepairable
-    └── агрегация: IAttackStrategy (объект поведения)
-        ├── StandardAttackStrategy (конкретная стратегия)
-        └── PrecisionAttackStrategy (конкретная стратегия)
-```
-
-### Контракты интерфейсов
-
-- **`IRepairable`** — «объект можно отремонтировать»: методы `Repair()`, `NeedsRepair()`, `GetRepairStatus()`. Код, работающий через `IRepairable`, не знает конкретных классов дронов.
-- **`IAttackStrategy`** — «объект знает, как атаковать»: методы `Execute()`, `GetName()`. Поведение дрона меняется при замене стратегии.
+| Механизм | C++ | C# |
+|---|---|---|
+| Перегрузка функций | `Mission::FindDrone(name)` / `FindDrone(id)` | `BaseDrone.FindDrone(fleet, name)` / `(fleet, id)` |
+| Значимый класс (деньги) | `Credits`: `+`, `+=`, `-`, `-=`, `*`, `==`, `<=>` | `Rubles`: `+`, `-`, `*`, `==`, `!=`, `<`, `>` + `Equals`/`GetHashCode` |
+| Вывод в поток | `friend operator<<` для `Credits` (доступ к закрытым копейкам) | `ToString()` (друзей в C# нет) |
+| Вывод иерархии | `operator<<(ostream&, const BaseDrone&)` → виртуальный `Describe()` | `ToString()` → виртуальный `Describe()` |
+| Обобщённая функция | `BatteryPercent<T>` с концептом `Numeric` | `BatteryPercent<T> where T : INumber<T>` |
+| Обобщённый класс | `DroneFleet<T> requires std::derived_from<T, BaseDrone>` | `DroneFleet<T> where T : BaseDrone` |
+| Обобщённый метод внутри | `TakeAll<U> requires std::derived_from<U, T>` | `TakeAll<U> where U : T` |
 
 ---
 
@@ -45,44 +43,48 @@ BaseDrone (абстрактный)
 
 ```
 drone-control-system/
-├── base_drone.hpp / base_drone.cpp         — абстрактный класс BaseDrone
+├── base_drone.hpp / base_drone.cpp         — абстрактный класс BaseDrone (+ friend operator<<)
 ├── scout_drone.hpp / scout_drone.cpp       — наследник ScoutDrone
 ├── strike_drone.hpp / strike_drone.cpp     — наследник StrikeDrone
 ├── target.hpp / target.cpp                 — класс Target (цель)
-├── mission.hpp / mission.cpp               — класс Mission (миссия)
-├── i_repairable.hpp                        — интерфейс IRepairable
-├── i_attack_strategy.hpp                   — интерфейс IAttackStrategy
-├── standard_attack_strategy.hpp / .cpp     — стратегия StandardAttackStrategy
-├── precision_attack_strategy.hpp / .cpp    — стратегия PrecisionAttackStrategy
-├── exceptions.hpp                          — классы исключений
+├── mission.hpp / mission.cpp               — класс Mission (+ перегрузка FindDrone)
+├── i_repairable.hpp                        — интерфейс IRepairable (ЛР 5)
+├── i_attack_strategy.hpp                   — интерфейс IAttackStrategy (ЛР 5)
+├── standard_attack_strategy.hpp / .cpp     — стратегия атаки (ЛР 5)
+├── precision_attack_strategy.hpp / .cpp    — стратегия атаки (ЛР 5)
+├── exceptions.hpp                          — классы исключений (ЛР 5)
+├── credits.hpp                             — НОВОЕ: класс Credits (деньги, операторы)
+├── fleet.hpp                               — НОВОЕ: шаблонный DroneFleet<T>, FindDrone,
+│                                             BatteryPercent + концепт Numeric
 ├── main.cpp                                — демонстрационная программа (C++)
 ├── csharp/                                 — Часть 2: проект на C#
-│   ├── BaseDrone.cs                        — абстрактный класс (IComparable)
-│   ├── ScoutDrone.cs                       — наследник + IRepairable
-│   ├── StrikeDrone.cs                      — наследник + IRepairable
-│   ├── Target.cs                           — класс Target
-│   ├── Mission.cs                          — класс Mission (с finally)
-│   ├── IRepairable.cs                      — интерфейс
-│   ├── IAttackStrategy.cs                  — интерфейс
-│   ├── StandardAttackStrategy.cs           — конкретная стратегия
-│   ├── PrecisionAttackStrategy.cs          — конкретная стратегия
-│   ├── Exceptions.cs                       — классы исключений
+│   ├── BaseDrone.cs                        — + перегрузка FindDrone, ToString()
+│   ├── ScoutDrone.cs / StrikeDrone.cs      — наследники (ЛР 4–5)
+│   ├── Target.cs / Mission.cs              — цель и миссия (ЛР 4–5)
+│   ├── IRepairable.cs / IAttackStrategy.cs — интерфейсы (ЛР 5)
+│   ├── StandardAttackStrategy.cs           — стратегии (ЛР 5)
+│   ├── PrecisionAttackStrategy.cs
+│   ├── Exceptions.cs                       — исключения (ЛР 5)
+│   ├── Rubles.cs                           — НОВОЕ: struct с перегрузкой операторов
+│   ├── DroneFleet.cs                       — НОВОЕ: обобщённый класс + MathUtils
 │   ├── Program.cs                          — точка входа
-│   └── csharp.csproj                       — файл проекта .NET
+│   └── csharp.csproj
 ├── .gitignore
 └── README.md
 ```
+
+Шаблоны функций и классов целиком находятся в заголовочных файлах
+(`fleet.hpp`, `credits.hpp`) — требование к шаблонам C++.
 
 ---
 
 ## Сборка и запуск
 
-### Часть 1: C++
+### Часть 1: C++ (стандарт C++20)
 
 **Сборка:**
-
 ```bash
-g++ -std=c++20 -Wall -Wextra -o lab05 \
+g++ -std=c++20 -Wall -Wextra -o lab06 \
     main.cpp \
     base_drone.cpp \
     scout_drone.cpp \
@@ -94,34 +96,26 @@ g++ -std=c++20 -Wall -Wextra -o lab05 \
 ```
 
 **Запуск:**
-
 ```bash
-./lab05
+./lab06
 ```
 
-**Требования:**
-
-- Компилятор: `g++` с поддержкой стандарта C++20
-- ОС: Linux (тестировалось на ArchLinux)
+**Требования:** g++ с поддержкой C++20 (концепты, `operator<=>`), Linux.
 
 ### Часть 2: C#
 
 **Сборка:**
-
 ```bash
 cd csharp
 dotnet build
 ```
 
 **Запуск:**
-
 ```bash
 dotnet run
 ```
 
-**Требования:**
-
-- .NET SDK 8.0 (или новее)
+**Требования:** .NET SDK 8.0+ (для `INumber<T>` нужен .NET 7 и новее).
 
 ---
 
@@ -129,52 +123,37 @@ dotnet run
 
 ### Часть 1: C++
 
-- **Интерфейс `IRepairable`**  
-  Абстрактный класс только из чисто виртуальных методов и виртуального деструктора. Реализуют `ScoutDrone` и `StrikeDrone`. Функция ремонта р>
-
-- **Множественное наследование**  
-  `class StrikeDrone final : public BaseDrone, public IRepairable` — один базовый класс с состоянием плюс интерфейс без полей. Ромбовидного н>
-
-- **Раннее и позднее связывание**  
-  Невиртуальный `GetKind()` вызывается по типу указателя `BaseDrone*` (раннее связывание — версия `BaseDrone::GetKind()`). Виртуальный `Descr>
-
-- **Проверка типа через `dynamic_cast`**  
-  `dynamic_cast<IRepairable*>(drone.get())` возвращает `nullptr`, если дрон не реализует интерфейс. Длинная цепочка таких проверок — признак >
-
-- **Конфигурирование объекта поведения**  
-  `StrikeDrone` хранит `std::unique_ptr<IAttackStrategy>`. Метод `SetAttackStrategy()` позволяет динамически заменить стратегию атаки — повед>
-
-- **Исключения**  
-  - `NoAmmoException`, `LowBatteryException`, `TargetAlreadyDestroyedException` — наследники `std::runtime_error`.
-  - `throw` создаёт исключение при нарушении правила.
-  - `catch` перехватывает от частного к общему, по `const&`.
-  - Деструкторы и перемещающие операции помечены `noexcept`.
-
-- **Статические члены**  
-  Счётчик `BaseDrone::GetCreatedCount()` показывает, сколько дронов было создано.
+1. **Перегрузка функций** — `FindDrone(fleet, "Falcon-01")` выбирает версию
+   со `std::string_view`, `FindDrone(fleet, 3)` — версию с `IdType`.
+   Выбор делает компилятор по типам аргументов.
+2. **Перегрузка операторов** — `Credits`: составные `+=`/`-=` — методы,
+   бинарные `+`/`-`/`*` — свободные функции (работает и `price * 2`, и `2 * price`),
+   `operator<=> = default` даёт все шесть сравнений. `explicit` у конструктора
+   запрещает неявное превращение числа в сумму.
+3. **Дружественные функции** — `operator<<` для `Credits` объявлен `friend`,
+   так как нужен доступ к закрытому полю `m_kopecks`. Для иерархии
+   `operator<<(ostream&, const BaseDrone&)` вызывает виртуальный `Describe()`:
+   статический выбор оператора, внутри — позднее связывание.
+4. **Шаблонная функция** — `BatteryPercent<T>` с концептом
+   `Numeric = std::integral<T> || std::floating_point<T>`.
+   Вызовы `BatteryPercent(75, 100)` и `BatteryPercent(1.5, 6.0)` создают две версии.
+   Недопустимые вызовы (разные типы, строки, `Credits`) закомментированы в `main.cpp`.
+5. **Шаблонный класс** — `DroneFleet<T> requires std::derived_from<T, BaseDrone>`
+   используется с двумя типами: `DroneFleet<ScoutDrone>` и `DroneFleet<BaseDrone>`.
+   Обычные методы: `Add`, `Size`, `CountAvailable`, `operator[]`.
+   Шаблонный метод: `TakeAll<U> requires std::derived_from<U, T>` —
+   общий флот забирает разведчиков (`U = ScoutDrone`, `T = BaseDrone`).
 
 ### Часть 2: C#
 
-- **Интерфейсы**  
-  Ключевое слово `interface`. Имя по маске `I*`. Класс реализует несколько интерфейсов: `class StrikeDrone : BaseDrone, IRepairable`.
-
-- **Раннее и позднее связывание**  
-  В C# метод виртуален только если объявлен `virtual`. Метод наследника с тем же именем без `override` скрывает метод базы — это помечается с>
-
-- **Проверка типа**  
-  `is` и `as` вместо `dynamic_cast`: `if (drone is IRepairable repairable)`.
-
-- **Стандартный интерфейс `IComparable<BaseDrone>`**  
-  Реализация `CompareTo()` позволяет сортировать дронов по имени через `fleet.Sort()`.
-
-- **Сравнение по содержимому**  
-  Переопределены `Equals()` и `GetHashCode()` — два дрона равны, если совпадают `Id` и `Name`.
-
-- **Блок `finally`**  
-  В `Mission.ExecuteStrike()` блок `finally` выполняется при любом исходе — и после успешного удара, и после исключения. Освобождение ресурса>
-
-- **Исключения**  
-  Собственные классы наследуют от `Exception`. Перехват от частного к общему. Пустых `catch` и `catch (Exception e)` «на всякий случай» нет.
-
-- **Директива `using`**  
-  `using System.Collections.Generic;` для работы с `List<T>`.
+1. **Перегрузка методов** — статические `BaseDrone.FindDrone(fleet, string)` и
+   `FindDrone(fleet, int)`.
+2. **Перегрузка операторов** — `readonly struct Rubles`: `+`, `-`, `*`,
+   `==`/`!=` и `<`/`>` перегружены парами поверх `Equals`/`GetHashCode`,
+   реализованы `IEquatable<Rubles>` и `IComparable<Rubles>`.
+3. **Вместо друзей** — `ToString()`: в C# нет `friend`, ближайший аналог
+   доступа «для своих» — `internal` (вся сборка).
+4. **Обобщённый метод** — `MathUtils.BatteryPercent<T> where T : INumber<T>`:
+   обобщённая арифметика .NET 7+, работает с `int` и `double`.
+5. **Обобщённый класс** — `DroneFleet<T> where T : BaseDrone` с индексатором
+   `this[int]` (аналог `operator[]`), обобщённый метод `TakeAll<U> where U : T`.
