@@ -2,12 +2,11 @@ using System;
 
 namespace Tactical
 {
-    public abstract class BaseDrone
+    public abstract class BaseDrone : IComparable<BaseDrone>
     {
         private const string Tag = "drone";
         
-        // Статический счётчик созданных дронов
-        private static int _createdCount = 0;
+        private static int _createdCount;
         public static int CreatedCount => _createdCount;
 
         public int Id { get; }
@@ -29,20 +28,11 @@ namespace Tactical
             Console.WriteLine($"[{Tag}] Действие: дрон \"{Name}\" заряжен. Батарея: {Battery}");
         }
 
+        // Невиртуальный метод — для демонстрации раннего связывания
+        public string GetKind() => "Базовый дрон";
+
         public abstract bool ExecuteTask(Target target);
-
-        public virtual string Describe()
-        {
-            return $"{Name}[ID:{Id}]";
-        }
-
-        // Поверхностная копия — делит вложенные объекты
-        public BaseDrone ShallowCopy()
-        {
-            return (BaseDrone)MemberwiseClone();
-        }
-
-        // Глубокая копия — переопределяется в наследниках
+        public virtual string Describe() => $"{Name}[ID:{Id}]";
         public abstract BaseDrone DeepCopy();
 
         public override bool Equals(object? obj)
@@ -54,9 +44,13 @@ namespace Tactical
             return false;
         }
 
-        public override int GetHashCode()
+        public override int GetHashCode() => HashCode.Combine(Id, Name);
+
+        // IComparable — сортировка по имени
+        public int CompareTo(BaseDrone? other)
         {
-            return HashCode.Combine(Id, Name);
+            if (other is null) return 1;
+            return string.Compare(Name, other.Name, StringComparison.Ordinal);
         }
     }
 }
