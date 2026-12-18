@@ -1,0 +1,260 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="class-model" id="cm1">
+    <mxGraphModel dx="2262" dy="1242" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="irep" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;&lt;interface&gt;&gt;&lt;br&gt;&lt;b&gt;IRepairable&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+ Repair(): void&lt;br&gt;+ NeedsRepair(): bool {query}&lt;br&gt;+ GetRepairStatus(): string {query}" vertex="1">
+          <mxGeometry height="110" width="250" x="80" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="base" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;&lt;i&gt;BaseDrone&lt;/i&gt;&lt;/b&gt; {abstract}&lt;hr size=&quot;1&quot;&gt;- id: int {readOnly}&lt;br&gt;- name: string&lt;br&gt;# battery: int&lt;br&gt;- &lt;u&gt;createdCount: int&lt;/u&gt;&lt;hr size=&quot;1&quot;&gt;+ Recharge(amount: int): void&lt;br&gt;+ ExecuteTask(target: Target): bool {abstract}&lt;br&gt;+ Describe(): string {query}&lt;br&gt;+ GetKind(): string {query}" vertex="1">
+          <mxGeometry height="200" width="330" x="400" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ias" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;&lt;interface&gt;&gt;&lt;br&gt;&lt;b&gt;IAttackStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+ Execute(ammo: int, battery: int): string {query}&lt;br&gt;+ GetName(): string {query}" vertex="1">
+          <mxGeometry height="90" width="300" x="1250" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="std" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;StandardAttackStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+ Execute(...): string {query}&lt;br&gt;+ GetName(): string {query}" vertex="1">
+          <mxGeometry height="80" width="230" x="1150" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="pre" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;PrecisionAttackStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+ Execute(...): string {query}&lt;br&gt;+ GetName(): string {query}" vertex="1">
+          <mxGeometry height="80" width="230" x="1420" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="scout" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;ScoutDrone&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+ ExecuteTask(target: Target): bool&lt;br&gt;+ Describe(): string {query}&lt;br&gt;+ Repair(): void&lt;br&gt;+ NeedsRepair(): bool {query}" vertex="1">
+          <mxGeometry height="110" width="260" x="160" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="strike" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;StrikeDrone&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;- ammo: int&lt;hr size=&quot;1&quot;&gt;+ ExecuteTask(target: Target): bool&lt;br&gt;+ Describe(): string {query}&lt;br&gt;+ RechargeAmmo(amount: int): void&lt;br&gt;+ SetAttackStrategy(s: IAttackStrategy): void&lt;br&gt;+ Repair(): void" vertex="1">
+          <mxGeometry height="150" width="330" x="480" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="mission" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Mission&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;- id: int&lt;br&gt;- name: string&lt;hr size=&quot;1&quot;&gt;+ AddTarget(id: int, name: string): void&lt;br&gt;+ AssignDrone(drone: BaseDrone): void&lt;br&gt;+ ExecuteStrike(tIdx: int, dIdx: int): void&lt;br&gt;+ FindDrone(name: string): BaseDrone [0..1] {query}" vertex="1">
+          <mxGeometry height="150" width="340" x="40" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="target" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Target&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;- id: int&lt;br&gt;- name: string&lt;br&gt;- status: Status&lt;hr size=&quot;1&quot;&gt;+ Destroy(): void&lt;br&gt;+ IsDestroyed(): bool {query}" vertex="1">
+          <mxGeometry height="130" width="250" x="450" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="sortie" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Sortie&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;- drone: string&lt;br&gt;- target: string&lt;br&gt;- damage: int&lt;br&gt;- completed: bool&lt;hr size=&quot;1&quot;&gt;+ RepairCost(rate: Credits): Credits {query}" vertex="1">
+          <mxGeometry height="140" width="310" x="800" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="credits" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Credits&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;- kopecks: long&lt;hr size=&quot;1&quot;&gt;+ operator+(other: Credits): Credits {query}&lt;br&gt;+ operator*(count: int): Credits {query}&lt;br&gt;+ operator&lt;=&gt;(other: Credits): int {query}" vertex="1">
+          <mxGeometry height="120" width="320" x="1270" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="pay" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;&lt;i&gt;Payment&lt;/i&gt;&lt;/b&gt; {abstract}&lt;hr size=&quot;1&quot;&gt;+ Describe(): string {abstract}" vertex="1">
+          <mxGeometry height="70" width="240" x="1250" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="cash" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Cash&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;- amount: Credits&lt;hr size=&quot;1&quot;&gt;+ Describe(): string {query}" vertex="1">
+          <mxGeometry height="90" width="220" x="1000" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="card" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Card&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;- amount: Credits&lt;br&gt;- lastDigits: string&lt;hr size=&quot;1&quot;&gt;+ Describe(): string {query}" vertex="1">
+          <mxGeometry height="100" width="240" x="1260" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="waiver" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=6;spacingTop=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Waiver&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;- reason: string&lt;hr size=&quot;1&quot;&gt;+ Describe(): string {query}" vertex="1">
+          <mxGeometry height="90" width="220" x="1540" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="g1" edge="1" parent="1" source="scout" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.692;exitY=0;entryX=0.242;entryY=1;" target="base">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="300" y="260" />
+              <mxPoint x="480" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g2" edge="1" parent="1" source="strike" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=0;entryX=0.742;entryY=1;" target="base">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" edge="1" parent="1" source="scout" style="endArrow=block;endFill=0;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.154;exitY=0;entryX=0.48;entryY=1;" target="irep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" edge="1" parent="1" source="strike" style="endArrow=block;endFill=0;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0;exitY=0.933;entryX=0.24;entryY=1;" target="irep">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="100" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r3" edge="1" parent="1" source="std" style="endArrow=block;endFill=0;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=0;entryX=0.267;entryY=1;" target="ias">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1265" y="160" />
+              <mxPoint x="1330" y="160" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r4" edge="1" parent="1" source="pre" style="endArrow=block;endFill=0;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=0;entryX=0.733;entryY=1;" target="ias">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1535" y="160" />
+              <mxPoint x="1470" y="160" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="comp1" edge="1" parent="1" source="ias" style="endArrow=diamond;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.467;" target="strike" value="владеет стратегией">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1100" y="85" />
+              <mxPoint x="1100" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="comp1a" connectable="0" parent="comp1" style="edgeLabel;html=1;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.85" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="comp1b" connectable="0" parent="comp1" style="edgeLabel;html=1;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.85" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="comp2" edge="1" parent="1" source="mission" style="endArrow=diamond;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.467;entryX=0;entryY=0.538;" target="target" value="цели">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="comp2a" connectable="0" parent="comp2" style="edgeLabel;html=1;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.7" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="comp2b" connectable="0" parent="comp2" style="edgeLabel;html=1;" value="1..*" vertex="1">
+          <mxGeometry relative="1" x="0.7" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agg1" edge="1" parent="1" source="base" style="endArrow=diamond;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.091;exitY=0;entryX=0;entryY=0.467;" target="mission" value="назначенные дроны">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="20" />
+              <mxPoint x="60" y="20" />
+              <mxPoint x="60" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agg1a" connectable="0" parent="agg1" style="edgeLabel;html=1;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agg1b" connectable="0" parent="agg1" style="edgeLabel;html=1;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="as1" edge="1" parent="1" source="sortie" style="endArrow=open;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.167;exitY=0;entryX=0.485;entryY=1;" target="base" value="вылет выполнен">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="560" />
+              <mxPoint x="430" y="560" />
+              <mxPoint x="430" y="270" />
+              <mxPoint x="560" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="as1a" connectable="0" parent="as1" style="edgeLabel;html=1;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="as1b" connectable="0" parent="as1" style="edgeLabel;html=1;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="as2" edge="1" parent="1" source="sortie" style="endArrow=open;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.538;" target="target" value="по цели">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as2a" connectable="0" parent="as2" style="edgeLabel;html=1;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.7" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="as2b" connectable="0" parent="as2" style="edgeLabel;html=1;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.7" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="as3" edge="1" parent="1" source="sortie" style="endArrow=open;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.333;exitY=1;entryX=0.5;entryY=1;" target="mission" value="журнал миссии">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="790" />
+              <mxPoint x="210" y="790" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="as3a" connectable="0" parent="as3" style="edgeLabel;html=1;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="as3b" connectable="0" parent="as3" style="edgeLabel;html=1;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g3" edge="1" parent="1" source="cash" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=0;entryX=0.208;entryY=1;" target="pay">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1110" y="900" />
+              <mxPoint x="1300" y="900" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g4" edge="1" parent="1" source="card" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=0;entryX=0.542;entryY=1;" target="pay">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="g5" edge="1" parent="1" source="waiver" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=0;entryX=0.792;entryY=1;" target="pay">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1650" y="900" />
+              <mxPoint x="1440" y="900" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n1" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="{0 &lt;= battery &lt;= 100}" vertex="1">
+          <mxGeometry height="50" width="180" x="770" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n1l" edge="1" parent="1" source="n1" style="endArrow=none;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.225;" target="base">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="{атака только при ammo &gt; 0}&#xa;{повторное уничтожение цели запрещено}" vertex="1">
+          <mxGeometry height="60" width="280" x="1150" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="n2l" edge="1" parent="1" source="n2" style="endArrow=none;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=1;entryX=1;entryY=0.8;" target="strike">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1290" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b7d9ncSwsQcEimtMuqsv-4" edge="1" parent="1" source="sortie" style="endArrow=block;endFill=0;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.997;exitY=0.438;exitDx=0;exitDy=0;exitPerimeter=0;" target="credits">
+          <mxGeometry relative="1" x="-0.174" as="geometry">
+            <Array as="points">
+              <mxPoint x="1109.1" y="680" />
+            </Array>
+            <mxPoint x="1130" y="710" as="sourcePoint" />
+            <mxPoint x="1195" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b7d9ncSwsQcEimtMuqsv-5" edge="1" parent="1" source="cash" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.227;exitY=0;entryX=0;entryY=0.75;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;" target="credits">
+          <mxGeometry relative="1" x="-0.3469" as="geometry">
+            <Array as="points">
+              <mxPoint x="1040" y="950" />
+              <mxPoint x="1040" y="840" />
+              <mxPoint x="1220" y="840" />
+              <mxPoint x="1220" y="700" />
+            </Array>
+            <mxPoint x="1080" y="920" as="sourcePoint" />
+            <mxPoint x="1220" y="820" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b7d9ncSwsQcEimtMuqsv-6" edge="1" parent="1" source="card" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.593;exitY=1.007;exitDx=0;exitDy=0;exitPerimeter=0;" target="credits">
+          <mxGeometry relative="1" x="-0.5227" as="geometry">
+            <Array as="points">
+              <mxPoint x="1402.3" y="1090" />
+              <mxPoint x="1810" y="1090" />
+              <mxPoint x="1810" y="680" />
+            </Array>
+            <mxPoint x="1540" y="1090" as="sourcePoint" />
+            <mxPoint x="1800" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
