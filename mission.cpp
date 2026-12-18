@@ -1,25 +1,21 @@
-//
-// ФАЙЛ mission.cpp
-//
 #include "mission.hpp"
-#include "drone.hpp"
+#include "base_drone.hpp"
 #include "target.hpp"
+#include "exceptions.hpp"
 #include <iostream>
 
 namespace tactical
 {
 Mission::Mission(IdType id, std::string_view name)
     : m_id{ id }
-    , m_name{ name }
+    , m_name{ name.empty() ? BASE_NAME : std::string{name} }
 {
     std::cout << "[" << TAG << "] Создана: " << m_name << "\n";
 }
 
 Mission::~Mission()
 {
-    std::cout << "[" << TAG << "] Уничтожена: " << m_name
-              << " (Цели также уничтожаются)\n";
-    // unique_ptr сам удалит все Target при очистке вектора
+    std::cout << "[" << TAG << "] Уничтожена: " << m_name << "\n";
     m_targets.clear();
 }
 
@@ -29,15 +25,15 @@ void Mission::AddTarget(IdType targetId, std::string_view targetName)
     m_targets.push_back(std::move(target));
 }
 
-void Mission::AssignDrone(const std::shared_ptr<Drone>& drone)
+void Mission::AssignDrone(const std::shared_ptr<BaseDrone>& drone)
 {
     if (!drone)
     {
-        std::cout << "[" << TAG << "] Ошибка: передан пустой shared_ptr дрона.\n";
+        std::cout << "[" << TAG << "] Ошибка: передан пустой указатель на дрон.\n";
         return;
     }
     m_drones.push_back(drone);
-    std::cout << "[" << TAG << "] Действие: дрон \"" << drone->GetName()
+    std::cout << "[" << TAG << "] Действие: дрон \"" << drone->GetName() 
               << "\" назначен на миссию \"" << m_name << "\".\n";
 }
 
@@ -54,16 +50,27 @@ void Mission::ExecuteStrike(std::size_t targetIdx, std::size_t droneIdx)
         return;
     }
 
-    auto drone = m_drones[droneIdx].lock();
-    if (!drone)
+    std::cout << "--- Выполнение задачи ---\n";
+    try
     {
-        std::cout << "[" << TAG << "] Ошибка: дрон по индексу " << droneIdx
-                  << " уже уничтожен.\n";
-        return;
+        m_drones[droneIdx]->ExecuteTask(*m_targets[targetIdx]);
     }
-
-    std::cout << "--- Выполнение удара ---\n";
-    drone->Attack(*m_targets[targetIdx]);
+    catch (const NoAmmoException& e)
+    {
+        std::cout << "[" << TAG << "] Исключение: " << e.what() << "\n";
+    }
+    catch (const LowBatteryException& e)
+    {
+        std::cout << "[" << TAG << "] Исключение: " << e.what() << "\n";
+    }
+    catch (const TargetAlreadyDestroyedException& e)
+    {
+        std::cout << "[" << TAG << "] Исключение: " << e.what() << "\n";
+    }
+    catch (const std::exception& e)
+    {
+        std::cout << "[" << TAG << "] Неожиданная ошибка: " << e.what() << "\n";
+    }
     std::cout << "------------------------\n";
 }
-} // namespace tactical
+}
