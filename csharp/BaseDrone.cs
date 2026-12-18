@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 
 namespace Tactical
 {
     public abstract class BaseDrone : IComparable<BaseDrone>
     {
         private const string Tag = "drone";
-        
+
         private static int _createdCount;
         public static int CreatedCount => _createdCount;
 
@@ -28,12 +29,34 @@ namespace Tactical
             Console.WriteLine($"[{Tag}] Действие: дрон \"{Name}\" заряжен. Батарея: {Battery}");
         }
 
-        // Невиртуальный метод — для демонстрации раннего связывания
+        // Невиртуальный метод — раннее связывание (в наследниках скрыт через new)
         public string GetKind() => "Базовый дрон";
 
         public abstract bool ExecuteTask(Target target);
         public virtual string Describe() => $"{Name}[ID:{Id}]";
         public abstract BaseDrone DeepCopy();
+
+        // Вывод объекта: Console.WriteLine(drone) вызовет Describe()
+        public override string ToString() => Describe();
+
+        // Перегрузка методов поиска: по имени и по ID
+        public static BaseDrone? FindDrone(IEnumerable<BaseDrone> fleet, string name)
+        {
+            foreach (var drone in fleet)
+            {
+                if (drone.Name == name) return drone;
+            }
+            return null;
+        }
+
+        public static BaseDrone? FindDrone(IEnumerable<BaseDrone> fleet, int id)
+        {
+            foreach (var drone in fleet)
+            {
+                if (drone.Id == id) return drone;
+            }
+            return null;
+        }
 
         public override bool Equals(object? obj)
         {
